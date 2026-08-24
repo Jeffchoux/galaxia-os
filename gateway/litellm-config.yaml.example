@@ -1,0 +1,110 @@
+# =============================================================================
+# Galaxia OS — LiteLLM gateway catalog (example)
+#
+# install.sh copies this file to gateway/litellm-config.yaml on first run.
+# Uncomment the routes matching the keys you actually filled in .env.
+# Every alias below becomes one entry of the unified model wheel.
+#
+# Reference: https://docs.litellm.ai/docs/proxy/configs
+# =============================================================================
+
+model_list:
+
+  # ---------------------------------------------------------------------------
+  # PAID — frontier models (uncomment once the matching key sits in .env)
+  # ---------------------------------------------------------------------------
+
+  # Stable local aliases pinned to current OpenAI flagships: upgrade the pin,
+  # keep the wheel entry unchanged for every saved conversation.
+  # - model_name: gpt-5.6-sol                      # alias -> heavy reasoning
+  #   litellm_params:
+  #     model: openai/gpt-5.5
+  #     api_key: os.environ/OPENAI_API_KEY
+  # - model_name: gpt-5.6-terra                    # alias -> balanced
+  #   litellm_params:
+  #     model: openai/gpt-5.5
+  #     api_key: os.environ/OPENAI_API_KEY
+  # - model_name: gpt-5.6-luna                     # alias -> cheap, high volume
+  #   litellm_params:
+  #     model: openai/gpt-5.4-mini
+  #     api_key: os.environ/OPENAI_API_KEY
+
+  # - model_name: mistral-large
+  #   litellm_params:
+  #     model: mistral/mistral-large-latest
+  #     api_key: os.environ/MISTRAL_API_KEY
+
+  # - model_name: gemini-pro
+  #   litellm_params:
+  #     model: gemini/gemini-3.1-pro-preview
+  #     api_key: os.environ/GEMINI_API_KEY
+  # - model_name: gemini-flash
+  #   litellm_params:
+  #     model: gemini/gemini-3.7-flash
+  #     api_key: os.environ/GEMINI_API_KEY
+
+  # - model_name: kimi-k3
+  #   litellm_params:
+  #     model: moonshot/kimi-k3
+  #     api_key: os.environ/MOONSHOT_API_KEY
+  #     # api_base: https://api.moonshot.cn/v1    # mainland China endpoint
+
+  # ---------------------------------------------------------------------------
+  # FREE tiers — the point of the wheel: real capability at zero marginal cost
+  # ---------------------------------------------------------------------------
+
+  # - model_name: groq-fast                        # gpt-oss-120b on Groq silicon
+  #   litellm_params:
+  #     model: groq/openai/gpt-oss-120b
+  #     api_key: os.environ/GROQ_API_KEY
+
+  # NVIDIA NIM — OpenAI-compatible endpoint, ~40 req/min free.
+  # Adjust each model id to the exact Nemotron generation listed on build.nvidia.com.
+  # - model_name: nv-nemotron-3-ultra
+  #   litellm_params:
+  #     model: openai/nvidia/nemotron-3-ultra
+  #     api_base: https://integrate.api.nvidia.com/v1
+  #     api_key: os.environ/NVIDIA_API_KEY
+  # - model_name: nv-nemotron-3-super
+  #   litellm_params:
+  #     model: openai/nvidia/nemotron-3-super
+  #     api_base: https://integrate.api.nvidia.com/v1
+  #     api_key: os.environ/NVIDIA_API_KEY
+  # - model_name: nv-nemotron-3-nano
+  #   litellm_params:
+  #     model: openai/nvidia/nemotron-3-nano
+  #     api_base: https://integrate.api.nvidia.com/v1
+  #     api_key: os.environ/NVIDIA_API_KEY
+
+  # Cerebras — ~1M free tokens/day, fastest tokens/sec available.
+  # - model_name: cerebras-fast
+  #   litellm_params:
+  #     model: cerebras/gpt-oss-120b
+  #     api_key: os.environ/CEREBRAS_API_KEY
+
+  # ---------------------------------------------------------------------------
+  # OpenRouter — one key, dozens of ":free" variants (see docs/PROVIDERS.md)
+  # ---------------------------------------------------------------------------
+
+  # - model_name: or-free-gpt-oss-20b
+  #   litellm_params:
+  #     model: openrouter/openai/gpt-oss-20b:free
+  #     api_key: os.environ/OPENROUTER_API_KEY
+  # - model_name: or-free-glm
+  #   litellm_params:
+  #     model: openrouter/z-ai/glm-4.6v:free       # check current :free ids
+  #     api_key: os.environ/OPENROUTER_API_KEY
+  # - model_name: or-paid-any                      # escape hatch to paid catalog
+  #   litellm_params:
+  #     model: openrouter/deepseek/deepseek-chat-v3.1
+  #     api_key: os.environ/OPENROUTER_API_KEY
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY       # required on every client call
+  max_budget: 50                                  # USD — hard ceiling across all routes
+  budget_duration: 30d                            # rolling 30-day window
+  # database_url: postgresql://litellm:galaxia-local@db:5432/litellm
+  # ^ uncomment together with `docker compose --profile db up -d`
+
+litellm_settings:
+  drop_params: true                               # silently drop params a provider rejects

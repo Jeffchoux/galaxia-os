@@ -1,0 +1,48 @@
+# =============================================================================
+# Galaxia OS — community edition gateway stack.
+#
+# Loopback-only: every published port binds 127.0.0.1, nothing is exposed on
+# public interfaces. The compose network keeps service-to-service traffic
+# (litellm <-> db) off the host stack; provider egress stays allowed.
+#
+# Start:            docker compose up -d
+# With usage DB:    docker compose --profile db up -d
+# =============================================================================
+
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm:main-latest
+    container_name: galaxia-litellm
+    restart: unless-stopped
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    ports:
+      - "127.0.0.1:4000:4000"   # OpenAI-compatible inference proxy
+      - "127.0.0.1:4001:4001"   # admin / budget dashboard
+    env_file:
+      - .env
+    environment:
+      # fail fast (with a clear message) if the master key was not filled in .env
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set LITELLM_MASTER_KEY in .env}
+    volumes:
+      - ./gateway/litellm-config.yaml:/app/config.yaml:ro
+    mem_limit: 2g
+    networks:
+      - internal
+
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: galaxia-db
+    profiles: ["db"]              # optional: usage & budget persistence
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_DB: litellm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-galaxia-local}
+    volumes:
+      - ./data/pgvector:/var/lib/postgresql/data
+    networks:
+      - internal
+
+networks:
+  internal:
+    driver: bridge

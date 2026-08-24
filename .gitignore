@@ -1,0 +1,19 @@
+# secrets & environments
+.env
+.env.*
+!.env.example
+
+# runtime data
+data/
+
+# node
+node_modules/
+dist/
+build/
+
+# gateway runtime config (generated from .yaml.example)
+gateway/litellm-config.yaml
+
+# misc
+*.log
+.DS_Store
